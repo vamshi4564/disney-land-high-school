@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Disney Land High School - School Management Portal">
+  <title>Disney Land High School | School Portal</title>
+  <link rel="icon" type="image/jpeg" href="assets/school-logo.jpeg">
+  <link rel="stylesheet" href="style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo logo-image"><img src="assets/school-logo.jpeg" alt="Disney Land High School logo"></div>
+      <div>
+        <h1 id="schoolNameDisplay">Disney Land High School</h1>
+        <p id="mottoDisplay">DISNEY DESIGNS DESTINY</p>
+      </div>
+    </div>
+    <div class="live-info">
+      <span id="liveDate"></span>
+      <span id="liveClock"></span>
+    </div>
+  </header>
+
+  <nav class="navbar">
+    <button class="nav-btn active" data-page="home">Home</button>
+    <button class="nav-btn" data-page="notices">Notices</button>
+    <button class="nav-btn" data-page="academics">Academics</button>
+    <button class="nav-btn" data-page="about">About</button>
+    <button class="nav-btn" data-page="admissions">Admissions</button>
+    <button class="nav-btn" data-page="attendance">Attendance</button>
+    <button class="nav-btn" data-page="events">Events</button>
+    <button class="nav-btn" data-page="gallery">Gallery</button>
+    <button class="nav-btn" data-page="contact">Contact</button>
+    <button class="nav-btn admin-nav" data-page="admin">Admin</button>
+  </nav>
+
+  <main>
+    <section id="home" class="page active-page">
+      <div class="hero">
+        <div>
+          <img class="hero-logo" src="assets/school-logo.jpeg" alt="Disney Land High School logo">
+          <img class="hero-building" src="assets/school-building.jpeg" alt="Disney Land High School campus">
+          <span class="badge">ADMISSIONS OPEN</span>
+          <h2>Welcome to Disney Land High School</h2>
+          <p>We provide quality education in a safe, disciplined and encouraging learning environment, with a focus on academic excellence, logical thinking, creativity, communication skills, values and overall development.</p>
+          <div class="hero-actions">
+            <button class="primary" onclick="showPage('notices')">View Latest Notices</button>
+            <button class="secondary" onclick="showPage('contact')">Contact School</button>
+          </div>
+        </div>
+        <div class="hero-card">
+          <strong>Today at School</strong>
+          <div class="metric"><span>Classes</span><b>1–10</b></div>
+          <div class="metric"><span>Portal Status</span><b class="online">● Online</b></div>
+          <div class="metric"><span>School Hours</span><b>8:00 AM – 5:00 PM</b></div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <div><span class="eyebrow">QUICK ACCESS</span><h3>School Services</h3></div>
+      </div>
+      <div class="cards four">
+        <button class="service-card" onclick="showPage('notices')"><span>📢</span><h4>Notices</h4><p>Announcements and important information</p></button>
+        <button class="service-card" onclick="showPage('academics')"><span>📚</span><h4>Academics</h4><p>Classes, subjects and timetable</p></button>
+        <button class="service-card" onclick="showPage('attendance')"><span>📊</span><h4>Attendance</h4><p>View class attendance records</p></button>
+        <button class="service-card" onclick="showPage('events')"><span>🎉</span><h4>Events</h4><p>School activities and programmes</p></button>
+      </div>
+
+      <div class="grid-two">
+        <div class="panel">
+          <div class="panel-head"><h3>Latest Announcements</h3><button onclick="showPage('notices')">View all</button></div>
+          <div id="homeNotices"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Today's Highlights</h3></div>
+          <ul class="highlight-list">
+            <li><span>🏫</span><div><b>School Day</b><small>Regular classes and activities</small></div></li>
+            <li><span>💻</span><div><b>Computer Lab</b><small>Practical learning for students</small></div></li>
+            <li><span>🧠</span><div><b>Logical Thinking</b><small>Concept-based learning sessions</small></div></li>
+            <li><span>🌱</span><div><b>Student Development</b><small>Academic and co-curricular activities</small></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="notices" class="page">
+      <div class="page-heading"><span class="eyebrow">INFORMATION</span><h2>School Notices</h2><p>Important announcements for students, parents and staff.</p></div>
+      <div id="noticeList" class="notice-list"></div>
+    </section>
+
+    <section id="academics" class="page">
+      <div class="page-heading"><span class="eyebrow">LEARNING</span><h2>Academics</h2><p>Class information, subjects and daily timetable.</p></div>
+      <div class="filter-row">
+        <label>Class
+          <select id="classSelect" onchange="renderTimetable()"></select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table id="timetable"><thead><tr><th>Period</th><th>Time</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="section-title"><div><span class="eyebrow">CLASSES & SECTIONS</span><h3>Classes 1 to 10</h3></div></div>
+      <div id="classGrid" class="cards four"></div>
+      <div class="cards three subject-cards">
+        <div class="info-card"><b>📐 Mathematics</b><p>Conceptual understanding and logical thinking.</p></div>
+        <div class="info-card"><b>🔬 Science</b><p>Activity-based learning, experiments and observation.</p></div>
+        <div class="info-card"><b>🌐 Languages</b><p>English, Telugu and Hindi communication skills.</p></div>
+      </div>
+    </section>
+
+    <section id="about" class="page">
+      <div class="page-heading"><span class="eyebrow">OUR SCHOOL</span><h2>About Disney Land High School</h2><p>DISNEY DESIGNS DESTINY</p></div>
+      <div class="grid-two">
+        <div class="panel"><h3>What We Offer</h3><ul class="highlight-list">
+          <li><span>📚</span><div><b>Quality academic education</b><small>Strong foundations and concept-based learning.</small></div></li>
+          <li><span>👩‍🏫</span><div><b>Experienced and supportive teachers</b><small>Guidance for academic and personal development.</small></div></li>
+          <li><span>💻</span><div><b>Computer education and digital learning</b><small>Practical technology-based learning.</small></div></li>
+          <li><span>🧠</span><div><b>Mathematics and logical-thinking activities</b><small>Building reasoning and problem-solving skills.</small></div></li>
+          <li><span>🌐</span><div><b>Language development and communication</b><small>English, Telugu and Hindi learning.</small></div></li>
+          <li><span>⚽</span><div><b>Sports and physical education</b><small>Healthy, active and confident students.</small></div></li>
+          <li><span>🎨</span><div><b>Creative and co-curricular activities</b><small>Opportunities to discover and develop talents.</small></div></li>
+          <li><span>🛡️</span><div><b>Safe, disciplined and student-friendly environment</b><small>A caring campus focused on student growth.</small></div></li>
+        </ul></div>
+        <div class="panel"><h3>Our Facilities</h3><div class="cards three">
+          <div class="info-card"><b>💻 Computer Lab</b><p>Technology-enabled practical learning.</p></div>
+          <div class="info-card"><b>🔬 Science Lab</b><p>Hands-on science and observation.</p></div>
+          <div class="info-card"><b>📖 Library</b><p>Reading and reference resources.</p></div>
+          <div class="info-card"><b>🦕 Dinosaur Park</b><p>Educational and recreational space.</p></div>
+          <div class="info-card"><b>🏃 Playground</b><p>Sports and physical activities.</p></div>
+        </div></div>
+      </div>
+      <div class="section-title"><div><span class="eyebrow">LEADERSHIP</span><h3>Management & Academic Leadership</h3></div></div>
+      <div class="cards four">
+        <div class="info-card"><b>Principal</b><p>DAYYALA RAKESH BHANU</p></div>
+        <div class="info-card"><b>Correspondent</b><p>BALUGU SHOBHA RANI</p></div>
+        <div class="info-card"><b>Administrator</b><p>DAYYALA DINESH CHANDAR</p></div>
+        <div class="info-card"><b>Chief Advisors</b><p>DAYYALA MALLAIAH<br>DAYYALA SADAIAH<br>BALUGU LAXMI NIVASAM</p></div>
+      </div>
+      <div class="cards three" style="margin-top:18px">
+        <div class="info-card"><b>Directors</b><p>BALUGU PAVAN<br>DAYYALA BHANU<br>DAYYALA SURAJ</p></div>
+        <div class="info-card"><b>School Timings</b><p>8:00 AM to 5:00 PM</p></div>
+        <div class="info-card"><b>Office Timings</b><p>9:00 AM to 6:00 PM</p></div>
+      </div>
+    </section>
+
+    <section id="admissions" class="page">
+      <div class="page-heading"><span class="eyebrow">ADMISSIONS 2026–27</span><h2>Admissions Open</h2><p>Welcome to Disney Land High School</p></div>
+      <div class="panel">
+        <h3>We warmly welcome students and parents</h3>
+        <p>Our school is committed to providing quality education in a safe, disciplined, and encouraging learning environment, with a focus on academic excellence, logical thinking, creativity, communication skills, values, and overall development.</p>
+        <h3>Admission Eligibility</h3>
+        <ul><li>Admissions are available for eligible students for the academic year 2026–27, subject to availability of seats and the school's admission guidelines.</li><li>Admissions are offered to different classes as per the availability of seats.</li><li>Students seeking admission to higher classes may be required to provide previous academic records.</li><li>Age and class eligibility will be considered according to applicable educational guidelines.</li><li>Admission to certain classes may require an assessment or interaction with the student.</li></ul>
+        <button class="primary" onclick="showPage('contact')">Contact School for Admission</button>
+      </div>
+    </section>
+
+    <section id="attendance" class="page">
+      <div class="page-heading"><span class="eyebrow">STUDENT SERVICES</span><h2>Attendance Dashboard</h2><p>Demo records are stored in your browser and can be edited from Admin.</p></div>
+      <div class="filter-row">
+        <label>Class
+          <select id="attendanceClass" onchange="renderAttendance()"></select>
+        </label>
+        <label>Date <input type="date" id="attendanceDate" onchange="renderAttendance()"></label>
+      </div>
+      <div id="attendanceSummary" class="cards three"></div>
+      <div class="table-wrap"><table id="attendanceTable"><thead><tr><th>Roll No.</th><th>Student</th><th>Status</th><th>Remarks</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="events" class="page">
+      <div class="page-heading"><span class="eyebrow">CAMPUS LIFE</span><h2>Events & Programmes</h2><p>Academic, cultural and creative activities at Disney Land High School.</p></div>
+      <div id="eventGrid" class="cards three"></div>
+    </section>
+
+    <section id="gallery" class="page">
+      <div class="page-heading"><span class="eyebrow">MEMORIES</span><h2>School Gallery</h2><p>Add your own school photographs through the Admin panel.</p></div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+
+    <section id="contact" class="page">
+      <div class="page-heading"><span class="eyebrow">GET IN TOUCH</span><h2>Contact Disney Land High School</h2><p>We welcome enquiries from students and parents.</p></div>
+      <div class="grid-two">
+        <div class="panel contact-panel">
+          <h3 id="contactSchoolName">Disney Land High School</h3>
+          <p>📞 Phone 1: <a id="phone1Link" href="tel:8008947047">8008947047</a></p>
+          <p>📞 Phone 2: <a id="phone2Link" href="tel:9963983512">9963983512</a></p>
+          <p>✉️ Email: <a id="emailLink" href="mailto:disneylandhighschool2000@gmail.com">disneylandhighschool2000@gmail.com</a></p>
+          <p>📍 Address: <span id="addressDisplay" class="placeholder">School address to be added</span></p>
+          <div class="office-hours"><b>School Timings</b><br><span id="schoolTimingsDisplay">8:00 AM – 5:00 PM</span><br><br><b>Office Timings</b><br><span id="officeTimingsDisplay">9:00 AM – 6:00 PM</span></div>
+          <div class="hero-actions" style="margin-top:18px"><a class="primary" href="https://maps.app.goo.gl/mNFMhhSrc79tK3k26" target="_blank" rel="noopener">Open Google Maps</a></div>
+        </div>
+        <div class="panel">
+          <h3>Follow Our School</h3>
+          <p><a href="https://www.facebook.com/share/1DbvU27Gbf/" target="_blank" rel="noopener">Facebook</a></p>
+          <p><a href="https://www.instagram.com/disneylandhighschool" target="_blank" rel="noopener">Instagram</a></p>
+          <p><a href="https://www.youtube.com/@disneylandhighschool5250" target="_blank" rel="noopener">YouTube</a></p>
+          <h3 style="margin-top:24px">Send an Enquiry</h3>
+          <form class="contact-form" onsubmit="sendMessage(event)">
+            <input id="contactName" required placeholder="Your name">
+            <input id="contactEmail" type="email" required placeholder="Email address">
+            <textarea id="contactMessage" required rows="6" placeholder="Your message"></textarea>
+            <button class="primary" type="submit">Send Message</button>
+            <p id="contactResult" class="form-result"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin" class="page">
+      <div class="page-heading"><span class="eyebrow">MANAGEMENT</span><h2>Admin Dashboard</h2><p>Demo admin area for updating the website content.</p></div>
+      <div id="loginBox" class="login-box">
+        <h3>Administrator Login</h3>
+        <p>Demo credentials: <b>admin</b> / <b>school123</b></p>
+        <input id="adminUser" placeholder="Username">
+        <input id="adminPass" type="password" placeholder="Password">
+        <button class="primary" onclick="adminLogin()">Login</button>
+        <p id="loginError" class="error"></p>
+      </div>
+      <div id="adminPanel" class="admin-panel hidden">
+        <div class="admin-tabs">
+          <button class="tab active" onclick="adminTab('noticeAdmin', this)">Notices</button>
+          <button class="tab" onclick="adminTab('settingsAdmin', this)">School Settings</button>
+          <button class="tab" onclick="adminTab('eventAdmin', this)">Events</button>
+          <button class="tab" onclick="adminTab('galleryAdmin', this)">Gallery</button>
+          <button class="tab" onclick="adminTab('attendanceAdmin', this)">Attendance</button>
+        </div>
+
+        <div id="noticeAdmin" class="admin-tab-content">
+          <h3>Add Notice</h3>
+          <form onsubmit="addNotice(event)" class="admin-form">
+            <input id="noticeTitle" required placeholder="Notice title">
+            <input id="noticeDate" type="date" required>
+            <select id="noticeType"><option>General</option><option>Exam</option><option>Holiday</option><option>Event</option><option>Important</option></select>
+            <textarea id="noticeText" required placeholder="Notice details"></textarea>
+            <button class="primary">Publish Notice</button>
+          </form>
+          <div id="adminNoticeList"></div>
+        </div>
+
+        <div id="eventAdmin" class="admin-tab-content hidden">
+          <h3>Add Event</h3>
+          <form onsubmit="addEvent(event)" class="admin-form">
+            <input id="eventTitle" required placeholder="Event title">
+            <input id="eventDate" type="date" required>
+            <input id="eventIcon" value="🎉" placeholder="Emoji">
+            <textarea id="eventDescription" required placeholder="Event description"></textarea>
+            <button class="primary">Add Event</button>
+          </form>
+          <div id="adminEventList"></div>
+        </div>
+
+        <div id="galleryAdmin" class="admin-tab-content hidden">
+          <h3>Add Gallery Image</h3>
+          <form onsubmit="addGallery(event)" class="admin-form">
+            <input id="galleryTitle" required placeholder="Image title">
+            <input id="galleryUrl" required type="url" placeholder="Image URL (https://...)">
+            <button class="primary">Add Image</button>
+          </form>
+          <p class="muted">For a fully offline gallery, place images in an <b>images</b> folder and use paths such as <code>images/assembly.jpg</code>.</p>
+          <div id="adminGalleryList"></div>
+        </div>
+
+        <div id="settingsAdmin" class="admin-tab-content hidden">
+          <h3>School Settings</h3>
+          <form onsubmit="saveSettings(event)" class="admin-form">
+            <input id="setSchoolName" required placeholder="School name">
+            <input id="setMotto" required placeholder="School motto">
+            <input id="setPhone1" placeholder="Phone 1">
+            <input id="setPhone2" placeholder="Phone 2">
+            <input id="setEmail" type="email" placeholder="Email">
+            <input id="setAddress" placeholder="School address">
+            <input id="setPrincipal" placeholder="Principal">
+            <input id="setCorrespondent" placeholder="Correspondent">
+            <input id="setAdministrator" placeholder="Administrator">
+            <input id="setChiefAdvisors" placeholder="Chief Advisors">
+            <input id="setDirectors" placeholder="Directors">
+            <input id="setSchoolTimings" placeholder="School timings">
+            <input id="setOfficeTimings" placeholder="Office timings">
+            <button class="primary">Save School Settings</button>
+          </form>
+          <p class="muted">These settings are saved in the website's live state for the current demo.</p>
+        </div>
+
+        <div id="attendanceAdmin" class="admin-tab-content hidden">
+          <h3>Quick Attendance Update</h3>
+          <form onsubmit="updateAttendance(event)" class="admin-form">
+            <select id="attClass"><option>6-A</option><option>7-A</option><option>7-B</option><option>8-C</option><option>8-D</option><option>9-A</option><option>10-A</option></select>
+            <input id="attStudent" required placeholder="Student name">
+            <select id="attStatus"><option>Present</option><option>Absent</option><option>Late</option></select>
+            <input id="attRemarks" placeholder="Remarks">
+            <button class="primary">Save Attendance</button>
+          </form>
+          <p id="attendanceAdminResult" class="form-result"></p>
+        </div>
+
+        <button class="logout" onclick="adminLogout()">Logout</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><b id="footerSchoolName">Disney Land High School</b><br><span id="footerMotto">DISNEY DESIGNS DESTINY</span></div>
+    <div>© <span id="year"></span> Disney Land High School. All rights reserved.</div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
